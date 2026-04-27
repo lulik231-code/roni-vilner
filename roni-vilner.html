@@ -1,0 +1,1146 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>רוני ניר וילנר | ליווי פיננסי פנסיוני ושוק ההון</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Frank+Ruhl+Libre:wght@300;400;500;700;900&family=Assistant:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+  <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+  <script src="https://unpkg.com/lucide-react@0.383.0/dist/umd/lucide-react.js"></script>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    :root {
+      --gold: #c9a84c;
+      --gold-light: #e2c97e;
+      --gold-dark: #a07828;
+      --navy: #0c1628;
+      --navy-mid: #162040;
+      --navy-light: #1e2f55;
+      --cream: #faf8f3;
+      --text-dark: #1a1a2e;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: 'Assistant', 'Frank Ruhl Libre', sans-serif;
+      background: var(--cream);
+      color: var(--text-dark);
+      overflow-x: hidden;
+    }
+
+    /* Noise texture overlay */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.03'/%3E%3C/svg%3E");
+      pointer-events: none;
+      z-index: 9999;
+      opacity: 0.4;
+    }
+
+    /* Gold shimmer animation */
+    @keyframes shimmer {
+      0% { background-position: -200% center; }
+      100% { background-position: 200% center; }
+    }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(24px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes pulse-gold {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(201,168,76,0.4); }
+      50% { box-shadow: 0 0 0 12px rgba(201,168,76,0); }
+    }
+
+    @keyframes float {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-6px); }
+    }
+
+    .animate-fade-up {
+      animation: fadeUp 0.6s ease forwards;
+    }
+
+    .gold-shimmer {
+      background: linear-gradient(90deg, var(--gold-dark), var(--gold-light), var(--gold), var(--gold-light), var(--gold-dark));
+      background-size: 200% auto;
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      animation: shimmer 4s linear infinite;
+    }
+
+    .tab-btn {
+      font-family: 'Assistant', sans-serif;
+      font-weight: 600;
+      font-size: 0.85rem;
+      padding: 0.65rem 1.1rem;
+      border-radius: 10px;
+      border: none;
+      cursor: pointer;
+      transition: all 0.25s ease;
+      flex: 1;
+      min-width: 110px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      white-space: nowrap;
+    }
+
+    .tab-btn.active {
+      background: linear-gradient(135deg, var(--navy), var(--navy-light));
+      color: #fff;
+      box-shadow: 0 4px 16px rgba(12,22,40,0.3);
+    }
+
+    .tab-btn.inactive {
+      background: transparent;
+      color: #64748b;
+    }
+
+    .tab-btn.inactive:hover {
+      background: rgba(201,168,76,0.08);
+      color: var(--navy);
+    }
+
+    .tab-btn.active svg { color: var(--gold); }
+
+    .calculator-card {
+      background: #fff;
+      border-radius: 20px;
+      box-shadow: 0 8px 40px rgba(12,22,40,0.08), 0 1px 2px rgba(201,168,76,0.1);
+      border: 1px solid rgba(201,168,76,0.15);
+      padding: 2.5rem;
+      animation: fadeUp 0.5s ease forwards;
+    }
+
+    .input-field {
+      width: 100%;
+      padding: 0.85rem 1rem;
+      border: 1.5px solid #e2e8f0;
+      border-radius: 10px;
+      font-family: 'Assistant', sans-serif;
+      font-size: 1rem;
+      color: var(--text-dark);
+      transition: all 0.2s;
+      background: #fafafa;
+      direction: rtl;
+    }
+
+    .input-field:focus {
+      outline: none;
+      border-color: var(--gold);
+      box-shadow: 0 0 0 3px rgba(201,168,76,0.12);
+      background: #fff;
+    }
+
+    .label {
+      display: block;
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: #64748b;
+      margin-bottom: 0.4rem;
+      letter-spacing: 0.02em;
+    }
+
+    .result-box {
+      background: linear-gradient(135deg, var(--navy) 0%, var(--navy-light) 100%);
+      border-radius: 16px;
+      padding: 2rem;
+      color: #fff;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .result-box::before {
+      content: '';
+      position: absolute;
+      top: -40px;
+      left: -40px;
+      width: 150px;
+      height: 150px;
+      background: radial-gradient(circle, rgba(201,168,76,0.2) 0%, transparent 70%);
+      border-radius: 50%;
+    }
+
+    .result-box::after {
+      content: '';
+      position: absolute;
+      bottom: -30px;
+      right: -30px;
+      width: 120px;
+      height: 120px;
+      background: radial-gradient(circle, rgba(201,168,76,0.15) 0%, transparent 70%);
+      border-radius: 50%;
+    }
+
+    .gold-value {
+      color: var(--gold-light);
+      font-family: 'Frank Ruhl Libre', serif;
+      font-weight: 700;
+    }
+
+    .cta-btn {
+      width: 100%;
+      padding: 1rem 1.5rem;
+      border: none;
+      border-radius: 12px;
+      cursor: pointer;
+      font-family: 'Assistant', sans-serif;
+      font-weight: 700;
+      font-size: 1rem;
+      transition: all 0.25s ease;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .cta-primary {
+      background: linear-gradient(135deg, var(--navy), var(--navy-light));
+      color: #fff;
+      box-shadow: 0 4px 20px rgba(12,22,40,0.2);
+    }
+
+    .cta-primary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 30px rgba(12,22,40,0.3);
+    }
+
+    .cta-gold {
+      background: linear-gradient(135deg, var(--gold-dark), var(--gold));
+      color: var(--navy);
+      box-shadow: 0 4px 20px rgba(201,168,76,0.3);
+    }
+
+    .cta-gold:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 30px rgba(201,168,76,0.4);
+    }
+
+    .info-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(201,168,76,0.08);
+      border: 1px solid rgba(201,168,76,0.2);
+      color: var(--gold-dark);
+      border-radius: 100px;
+      padding: 4px 12px;
+      font-size: 0.78rem;
+      font-weight: 600;
+    }
+
+    /* Hero section */
+    .hero {
+      background: linear-gradient(160deg, var(--navy) 0%, var(--navy-mid) 50%, #0d1f45 100%);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hero-grid {
+      position: absolute;
+      inset: 0;
+      background-image: 
+        linear-gradient(rgba(201,168,76,0.06) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(201,168,76,0.06) 1px, transparent 1px);
+      background-size: 60px 60px;
+    }
+
+    .hero-glow {
+      position: absolute;
+      width: 600px;
+      height: 600px;
+      background: radial-gradient(circle, rgba(201,168,76,0.12) 0%, transparent 60%);
+      top: -200px;
+      right: -200px;
+      pointer-events: none;
+    }
+
+    /* Header */
+    .header {
+      background: rgba(255,255,255,0.97);
+      backdrop-filter: blur(20px);
+      border-bottom: 1px solid rgba(201,168,76,0.15);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      box-shadow: 0 2px 20px rgba(12,22,40,0.06);
+    }
+
+    /* Footer */
+    .footer {
+      background: var(--navy);
+      color: #94a3b8;
+      border-top: 1px solid rgba(201,168,76,0.2);
+    }
+
+    /* Separator */
+    .gold-line {
+      height: 2px;
+      background: linear-gradient(90deg, transparent, var(--gold), transparent);
+      border: none;
+      margin: 1.5rem 0;
+    }
+
+    /* Chat widget */
+    .chat-widget {
+      position: fixed;
+      bottom: 24px;
+      left: 24px;
+      z-index: 200;
+    }
+
+    .chat-toggle-btn {
+      width: 64px;
+      height: 64px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #1a4fd8, #2d64f0);
+      border: 3px solid rgba(255,255,255,0.9);
+      color: #fff;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 8px 30px rgba(26,79,216,0.4);
+      transition: all 0.3s ease;
+      animation: pulse-gold 2.5s infinite;
+    }
+
+    .chat-toggle-btn:hover {
+      transform: scale(1.1);
+    }
+
+    .chat-panel {
+      position: absolute;
+      bottom: 76px;
+      left: 0;
+      width: 340px;
+      background: #fff;
+      border-radius: 20px;
+      box-shadow: 0 20px 60px rgba(12,22,40,0.2);
+      border: 1px solid rgba(201,168,76,0.15);
+      overflow: hidden;
+      transform-origin: bottom left;
+      transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    .chat-panel.open {
+      transform: scale(1) translateY(0);
+      opacity: 1;
+    }
+
+    .chat-panel.closed {
+      transform: scale(0.8) translateY(20px);
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    select.input-field {
+      appearance: none;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%2394a3b8' stroke-width='2'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: left 12px center;
+    }
+
+    /* Mobile nav */
+    @media (max-width: 768px) {
+      .calculator-card { padding: 1.25rem; }
+      .tab-btn { padding: 0.55rem 0.7rem; font-size: 0.78rem; min-width: 80px; }
+    }
+
+    /* Toggle switch */
+    .toggle-track {
+      width: 52px;
+      height: 28px;
+      background: #e2e8f0;
+      border-radius: 100px;
+      position: relative;
+      cursor: pointer;
+      transition: background 0.25s;
+      flex-shrink: 0;
+    }
+    .toggle-track.on { background: var(--navy); }
+    .toggle-thumb {
+      position: absolute;
+      top: 3px;
+      right: 3px;
+      width: 22px;
+      height: 22px;
+      background: #fff;
+      border-radius: 50%;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.15);
+      transition: transform 0.25s cubic-bezier(0.34,1.56,0.64,1);
+    }
+    .toggle-track.on .toggle-thumb { transform: translateX(-24px); }
+
+    .section-title {
+      font-family: 'Frank Ruhl Libre', serif;
+      font-weight: 700;
+      font-size: 1.5rem;
+      color: var(--navy);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 1.75rem;
+    }
+
+    .section-title svg { color: var(--gold); }
+
+    /* Stat box */
+    .stat-box {
+      background: linear-gradient(135deg, #f8fafc, #f1f5f9);
+      border: 1px solid #e2e8f0;
+      border-radius: 12px;
+      padding: 1.25rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .segment-control {
+      display: flex;
+      background: #f1f5f9;
+      border-radius: 10px;
+      padding: 3px;
+      gap: 2px;
+    }
+
+    .segment-btn {
+      flex: 1;
+      padding: 8px 12px;
+      border: none;
+      border-radius: 8px;
+      font-family: 'Assistant', sans-serif;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s;
+      background: transparent;
+      color: #64748b;
+    }
+
+    .segment-btn.active {
+      background: #fff;
+      color: var(--navy);
+      box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+    }
+  </style>
+</head>
+<body>
+  <div id="root"></div>
+
+  <script type="text/babel">
+    const { useState, useEffect, useRef } = React;
+
+    // Icons from lucide-react UMD
+    const Icons = window.LucideReact || {};
+
+    // --- Utility ---
+    const fmt = (v) => new Intl.NumberFormat('he-IL', {
+      style: 'currency', currency: 'ILS', maximumFractionDigits: 0
+    }).format(v || 0);
+
+    const WA = "972526206522";
+    const EMAIL = "rvilner770@gmail.com";
+
+    const openWA = (msg) =>
+      window.open(`https://wa.me/${WA}?text=${encodeURIComponent(msg)}`, '_blank');
+    const openEmail = (sub, body) =>
+      window.open(`mailto:${EMAIL}?subject=${encodeURIComponent(sub)}&body=${encodeURIComponent(body)}`, '_blank');
+
+    // Icon components
+    const I = (name, cls="", size=18) => {
+      const Comp = Icons[name];
+      return Comp ? React.createElement(Comp, { size, className: cls }) : null;
+    };
+
+    // --- Growth Calculator ---
+    function GrowthCalc() {
+      const [initial, setInitial] = useState(100000);
+      const [monthly, setMonthly] = useState(2000);
+      const [years, setYears] = useState(15);
+      const [track, setTrack] = useState(0.07);
+      const [inflation, setInflation] = useState(3);
+      const [result, setResult] = useState(null);
+
+      useEffect(() => {
+        const r = parseFloat(track);
+        const months = years * 12;
+        const mr = Math.pow(1 + r, 1 / 12) - 1;
+        const fvI = Number(initial) * Math.pow(1 + mr, months);
+        const fvM = Number(monthly) * ((Math.pow(1 + mr, months) - 1) / mr);
+        const fv = fvI + fvM;
+        const total = Number(initial) + Number(monthly) * months;
+        const gross = fv - total;
+        const tax = gross > 0 ? gross * 0.25 : 0;
+        const net = fv - tax;
+        const real = net / Math.pow(1 + parseFloat(inflation) / 100, years);
+        setResult({ fv, total, gross, tax, net, real });
+      }, [initial, monthly, years, track, inflation]);
+
+      return (
+        <div className="calculator-card">
+          <h3 className="section-title">{I("TrendingUp","",22)} מחשבון פוטנציאל צמיחה</h3>
+          <div style={{display:'grid', gridTemplateColumns:'1fr 1fr', gap:'2rem'}}>
+            <div style={{display:'flex', flexDirection:'column', gap:'1rem'}}>
+              <div>
+                <label className="label">הפקדה חד פעמית (₪)</label>
+                <input type="number" className="input-field" value={initial} onChange={e=>setInitial(e.target.value)} />
+              </div>
+              <div>
+                <label className="label">הפקדה חודשית (₪)</label>
+                <input type="number" className="input-field" value={monthly} onChange={e=>setMonthly(e.target.value)} />
+              </div>
+              <div>
+                <label className="label">תקופת השקעה (שנים)</label>
+                <input type="number" className="input-field" value={years} onChange={e=>setYears(e.target.value)} />
+              </div>
+              <div style={{display:'grid', gridTemplateColumns:'1fr 1fr', gap:'1rem'}}>
+                <div>
+                  <label className="label">מסלול השקעה</label>
+                  <select className="input-field" value={track} onChange={e=>setTrack(e.target.value)}>
+                    <option value={0.05}>סולידי (5%)</option>
+                    <option value={0.07}>כללי (7%)</option>
+                    <option value={0.10}>עוקב מדדים (10%)</option>
+                    <option value={0.12}>מנייתי (12%)</option>
+                  </select>
+                </div>
+                <div>
+                  <label className="label">אינפלציה שנתית (%)</label>
+                  <input type="number" step="0.1" className="input-field" value={inflation} onChange={e=>setInflation(e.target.value)} />
+                </div>
+              </div>
+            </div>
+
+            {result && (
+              <div style={{display:'flex', flexDirection:'column', gap:'1rem'}}>
+                <div className="result-box" style={{flex:1}}>
+                  <div style={{position:'relative', zIndex:1}}>
+                    <p style={{color:'rgba(255,255,255,0.6)', fontSize:'0.8rem', marginBottom:'1rem', fontWeight:600, letterSpacing:'0.05em'}}>תוצאות משוערות</p>
+                    <div style={{display:'flex', flexDirection:'column', gap:'0.75rem'}}>
+                      <div style={{display:'flex', justifyContent:'space-between', alignItems:'center', color:'rgba(255,255,255,0.7)', fontSize:'0.85rem'}}>
+                        <span>סך קרן (הפקדות):</span>
+                        <span style={{fontWeight:600}}>{fmt(result.total)}</span>
+                      </div>
+                      <div style={{display:'flex', justifyContent:'space-between', alignItems:'center', fontSize:'0.85rem'}}>
+                        <span style={{color:'rgba(255,255,255,0.7)'}}>רווח ברוטו:</span>
+                        <span style={{color:'#86efac', fontWeight:600}}>+{fmt(result.gross)}</span>
+                      </div>
+                      <div style={{display:'flex', justifyContent:'space-between', alignItems:'center', fontSize:'0.85rem'}}>
+                        <span style={{color:'rgba(255,255,255,0.7)'}}>מס רווחי הון (25%):</span>
+                        <span style={{color:'#fca5a5', fontWeight:600}}>-{fmt(result.tax)}</span>
+                      </div>
+                      <hr className="gold-line" />
+                      <div style={{display:'flex', justifyContent:'space-between', alignItems:'center'}}>
+                        <span style={{color:'rgba(255,255,255,0.8)', fontSize:'0.85rem'}}>נטו נומינלי:</span>
+                        <span style={{fontFamily:'Frank Ruhl Libre', fontWeight:700, fontSize:'1.1rem'}}>{fmt(result.net)}</span>
+                      </div>
+                    </div>
+                    <div style={{marginTop:'1rem', background:'rgba(201,168,76,0.15)', border:'1px solid rgba(201,168,76,0.3)', borderRadius:'12px', padding:'1rem', textAlign:'center'}}>
+                      <p style={{color:'rgba(255,255,255,0.6)', fontSize:'0.75rem', marginBottom:'0.3rem'}}>כוח קנייה ריאלי (בניכוי אינפלציה)</p>
+                      <span className="gold-value" style={{fontSize:'2rem'}}>{fmt(result.real)}</span>
+                    </div>
+                  </div>
+                </div>
+                <button className="cta-btn cta-primary"
+                  onClick={()=>openWA(`היי רוני, השתמשתי במחשבון הצמיחה. כוח הקנייה הריאלי של ההשקעה שלי יכול להגיע לכ-${fmt(result.real)} נטו. אשמח לקבוע פגישה ולתכנן את זה חכם.`)}>
+                  {I("MessageCircle","",18)} <span style={{color:'#4ade80'}}>●</span> מעניין אותי! איך מתקדמים?
+                </button>
+              </div>
+            )}
+          </div>
+        </div>
+      );
+    }
+
+    // --- Employee Pension ---
+    function EmployeeCalc() {
+      const [salary, setSalary] = useState(12000);
+      const [age, setAge] = useState(35);
+      const [gender, setGender] = useState('male');
+      const [balance, setBalance] = useState(50000);
+      const [proj, setProj] = useState({fv:0, pension:0, retAge:67, mekadem:200});
+
+      useEffect(() => {
+        const retAge = gender==='male' ? 67 : 65;
+        const mekadem = gender==='male' ? 200 : 210;
+        const months = Math.max(0, (retAge - Number(age)) * 12);
+        const deposit = Number(salary) * 0.2083;
+        const r = 0.04 / 12;
+        const fvBal = Number(balance) * Math.pow(1+r, months);
+        const fvDep = months > 0 ? deposit * ((Math.pow(1+r,months)-1)/r) : 0;
+        const fv = fvBal + fvDep;
+        setProj({fv, pension: fv/mekadem, retAge, mekadem});
+      }, [salary, age, gender, balance]);
+
+      const minP = salary * 0.185;
+      const maxP = salary * 0.2283;
+
+      return (
+        <div className="calculator-card">
+          <h3 className="section-title">{I("Building2","",22)} מחשבון זכויות ותחזית פנסיה לשכירים</h3>
+          <div style={{display:'grid', gridTemplateColumns:'1fr 1fr', gap:'2rem'}}>
+            <div style={{display:'flex', flexDirection:'column', gap:'1rem'}}>
+              <div style={{background:'#f8fafc', borderRadius:'14px', padding:'1.5rem', border:'1px solid #e2e8f0'}}>
+                <p style={{fontWeight:700, color:'var(--navy)', marginBottom:'1rem', display:'flex', alignItems:'center', gap:'6px'}}>
+                  {I("Target","",16)} נתונים בסיסיים
+                </p>
+                <div style={{display:'flex', flexDirection:'column', gap:'1rem'}}>
+                  <div>
+                    <label className="label">שכר ברוטו (₪)</label>
+                    <input type="number" className="input-field" value={salary} onChange={e=>setSalary(e.target.value)} />
+                  </div>
+                  <div style={{display:'grid', gridTemplateColumns:'1fr 1fr', gap:'0.75rem'}}>
+                    <div>
+                      <label className="label">גיל נוכחי</label>
+                      <input type="number" className="input-field" value={age} onChange={e=>setAge(e.target.value)} />
+                    </div>
+                    <div>
+                      <label className="label">מין</label>
+                      <select className="input-field" value={gender} onChange={e=>setGender(e.target.value)}>
+                        <option value="male">גבר (67)</option>
+                        <option value="female">אישה (65)</option>
+                      </select>
+                    </div>
+                  </div>
+                  <div>
+                    <label className="label">צבירה קיימת בפנסיה (₪)</label>
+                    <input type="number" className="input-field" value={balance} onChange={e=>setBalance(e.target.value)} />
+                  </div>
+                </div>
+              </div>
+              <div style={{background:'#eff6ff', borderRadius:'12px', padding:'1rem', border:'1px solid #bfdbfe'}}>
+                <p style={{color:'#1e40af', fontSize:'0.8rem', marginBottom:'0.5rem'}}>טווח הפקדות תקין (עובד+מעביד+פיצויים):</p>
+                <div style={{display:'flex', justifyContent:'space-between', fontWeight:700, color:'#1e40af', fontSize:'1rem'}}>
+                  <span>{fmt(minP)}</span>
+                  <span style={{color:'#93c5fd', fontWeight:400, fontSize:'0.8rem'}}>עד</span>
+                  <span>{fmt(maxP)}</span>
+                </div>
+              </div>
+            </div>
+
+            <div className="result-box" style={{display:'flex', flexDirection:'column', justifyContent:'space-between'}}>
+              <div style={{position:'relative', zIndex:1, flex:1}}>
+                <div style={{textAlign:'center', marginBottom:'1.5rem'}}>
+                  {I("ShieldCheck","",36)}
+                  <h4 style={{color:'rgba(255,255,255,0.8)', marginTop:'0.5rem', fontSize:'1rem', fontWeight:600}}>
+                    תחזית לגיל פרישה ({proj.retAge})
+                  </h4>
+                </div>
+                <div style={{background:'rgba(255,255,255,0.08)', borderRadius:'12px', padding:'1rem', marginBottom:'1rem', textAlign:'center'}}>
+                  <p style={{color:'rgba(255,255,255,0.55)', fontSize:'0.78rem', marginBottom:'0.3rem'}}>סך צבירה משוערת</p>
+                  <span style={{fontFamily:'Frank Ruhl Libre', fontWeight:700, fontSize:'1.6rem'}}>{fmt(proj.fv)}</span>
+                </div>
+                <div style={{background:'rgba(201,168,76,0.15)', border:'1px solid rgba(201,168,76,0.35)', borderRadius:'14px', padding:'1.5rem', textAlign:'center'}}>
+                  <p style={{color:'rgba(255,255,255,0.6)', fontSize:'0.8rem', marginBottom:'0.4rem'}}>קצבה חודשית לכל החיים</p>
+                  <span className="gold-value" style={{fontSize:'2.4rem'}}>{fmt(proj.pension)}</span>
+                </div>
+              </div>
+              <button className="cta-btn" style={{marginTop:'1.5rem', background:'rgba(255,255,255,0.12)', color:'#fff', border:'1px solid rgba(255,255,255,0.2)'}}
+                onClick={()=>openWA(`היי רוני, אני שכיר. הסימולציה במחשבון מראה צפי לקצבה של כ-${fmt(proj.pension)}. אשמח לקבוע פגישת תכנון.`)}>
+                {I("MessageCircle","",18)} שלח הודעה ונתכנן יחד
+              </button>
+            </div>
+          </div>
+        </div>
+      );
+    }
+
+    // --- Child Savings ---
+    function ChildCalc() {
+      const [childAge, setChildAge] = useState(0);
+      const [parentMatch, setParentMatch] = useState(true);
+      const [inst, setInst] = useState('gemel');
+      const [track, setTrack] = useState('0.08');
+      const [res, setRes] = useState(0);
+
+      useEffect(() => {
+        if (inst==='bank') setTrack('0.04');
+        else setTrack('0.08');
+      }, [inst]);
+
+      useEffect(() => {
+        const years = 21 - Number(childAge);
+        if (years <= 0) { setRes(0); return; }
+        const dep = 58 + (parentMatch ? 58 : 0);
+        const months = years * 12;
+        const mr = Math.pow(1+Number(track), 1/12) - 1;
+        const fv = dep * ((Math.pow(1+mr,months)-1)/mr) + 1000;
+        setRes(fv);
+      }, [childAge, parentMatch, track]);
+
+      return (
+        <div className="calculator-card">
+          <h3 className="section-title">{I("Baby","",22)} חיסכון לכל ילד – ביטוח לאומי</h3>
+          <div style={{display:'grid', gridTemplateColumns:'1fr 1fr', gap:'2rem', alignItems:'start'}}>
+            <div style={{background:'#f0f4ff', borderRadius:'16px', padding:'1.75rem', border:'1px solid #c7d2fe'}}>
+              <div style={{display:'grid', gridTemplateColumns:'1fr 1fr', gap:'1rem', marginBottom:'1.25rem'}}>
+                <div>
+                  <label className="label">גיל הילד כיום</label>
+                  <input type="number" min="0" max="21" className="input-field" value={childAge} onChange={e=>setChildAge(e.target.value)} />
+                </div>
+                <div>
+                  <label className="label">הכפלת הורה (+58 ₪)</label>
+                  <div style={{display:'flex', alignItems:'center', gap:'12px', marginTop:'8px'}}>
+                    <div className={`toggle-track ${parentMatch ? 'on' : ''}`} onClick={()=>setParentMatch(v=>!v)}>
+                      <div className="toggle-thumb"></div>
+                    </div>
+                    <span style={{fontSize:'0.85rem', color:'#475569', fontWeight:600}}>{parentMatch ? 'כן' : 'לא'}</span>
+                  </div>
+                </div>
+              </div>
+
+              <div style={{marginBottom:'1.25rem'}}>
+                <label className="label">היכן מנוהל הכסף?</label>
+                <div className="segment-control">
+                  <button className={`segment-btn ${inst==='gemel'?'active':''}`} onClick={()=>setInst('gemel')}>קופת גמל להשקעה</button>
+                  <button className={`segment-btn ${inst==='bank'?'active':''}`} onClick={()=>setInst('bank')}>תכנית חיסכון בנק</button>
+                </div>
+              </div>
+
+              <div>
+                <label className="label">מסלול השקעה</label>
+                <select className="input-field" value={track} onChange={e=>setTrack(e.target.value)}>
+                  {inst==='gemel' ? <>
+                    <option value="0.03">סיכון מועט (3%)</option>
+                    <option value="0.05">סיכון בינוני (5%)</option>
+                    <option value="0.08">סיכון מוגבר (8%)</option>
+                    <option value="0.049">הלכה יהודית</option>
+                    <option value="0.048">הלכה איסלאמית</option>
+                  </> : <>
+                    <option value="0.04">ריבית קבועה לא צמודה</option>
+                    <option value="0.035">ריבית משתנה</option>
+                    <option value="0.045">ריבית קבועה צמודה למדד</option>
+                  </>}
+                </select>
+              </div>
+            </div>
+
+            <div style={{display:'flex', flexDirection:'column', gap:'1rem'}}>
+              <div style={{background:'linear-gradient(135deg, #4f46e5, #6366f1)', borderRadius:'16px', padding:'2rem', textAlign:'center', color:'#fff'}}>
+                <p style={{color:'rgba(255,255,255,0.7)', fontSize:'0.85rem', marginBottom:'0.5rem'}}>צפי חיסכון לגיל 21</p>
+                <div style={{fontFamily:'Frank Ruhl Libre', fontWeight:900, fontSize:'2.8rem', color:'#fff', letterSpacing:'-1px'}}>{fmt(res)}</div>
+                <p style={{color:'rgba(255,255,255,0.5)', fontSize:'0.72rem', marginTop:'0.5rem'}}>*כולל מענקי ביטוח לאומי בסיסיים</p>
+              </div>
+              <button className="cta-btn" style={{background:'#4f46e5', color:'#fff', boxShadow:'0 4px 20px rgba(79,70,229,0.3)'}}
+                onClick={()=>openWA(`היי רוני, בדקתי חיסכון לילדים. הצפי הוא כ-${fmt(res)} לגיל 21. אשמח לייעוץ.`)}>
+                {I("MessageCircle","",18)} בוא נדאג לעתיד של הילדים
+              </button>
+            </div>
+          </div>
+        </div>
+      );
+    }
+
+    // --- Self Employed ---
+    function SelfEmployedCalc() {
+      const [income, setIncome] = useState(15000);
+      const [result, setResult] = useState(null);
+
+      useEffect(() => {
+        const inc = Number(income);
+        const AVG = 13769;
+        const T1 = AVG / 2;
+        let monthly = 0;
+        if (inc > 0) {
+          monthly += Math.min(inc, T1) * 0.0445;
+          if (inc > T1) monthly += Math.min(inc-T1, AVG-T1) * 0.1255;
+        }
+        const yearly = monthly * 12;
+        const getMarginal = m => {
+          if (m<=7010) return 0.10;
+          if (m<=10060) return 0.14;
+          if (m<=16150) return 0.20;
+          if (m<=22440) return 0.31;
+          if (m<=46690) return 0.35;
+          return 0.47;
+        };
+        const mr = getMarginal(inc);
+        const pension = Math.max(yearly, Math.min(inc*12*0.165, 34000));
+        const hishtalmut = Math.min(inc*12*0.045, 20566);
+        const taxSave = pension*0.35 + hishtalmut*mr;
+        setResult({monthly, yearly, taxSave, mr: mr*100});
+      }, [income]);
+
+      return (
+        <div className="calculator-card">
+          <h3 className="section-title">{I("Briefcase","",22)} פנסיה והטבות מס לעצמאיים (2026)</h3>
+          <div style={{display:'grid', gridTemplateColumns:'1fr 1fr', gap:'2rem'}}>
+            <div>
+              <label className="label" style={{fontSize:'0.9rem'}}>הכנסה חודשית חייבת במס (ברוטו בניכוי הוצאות)</label>
+              <div style={{position:'relative', marginTop:'8px'}}>
+                <input type="number" className="input-field" style={{fontSize:'1.4rem', fontFamily:'Frank Ruhl Libre', fontWeight:700, paddingLeft:'2.5rem'}}
+                  value={income} onChange={e=>setIncome(e.target.value)} />
+                <span style={{position:'absolute', left:'1rem', top:'50%', transform:'translateY(-50%)', color:'#94a3b8', fontSize:'1.2rem', fontWeight:700}}>₪</span>
+              </div>
+
+              <div style={{background:'#f0f9ff', borderRadius:'12px', padding:'1.25rem', border:'1px solid #bae6fd', marginTop:'1.5rem'}}>
+                <p style={{color:'#0369a1', fontWeight:700, fontSize:'0.85rem', marginBottom:'0.75rem'}}>נתוני בסיס 2026</p>
+                <div style={{display:'flex', flexDirection:'column', gap:'0.4rem'}}>
+                  {[
+                    ['שכר ממוצע במשק', '13,769 ₪'],
+                    ['תקרת קרן השתלמות פטורה', '20,566 ₪ / שנה'],
+                    ['מס שולי משוער שלך', `${result?.mr}%`],
+                  ].map(([k,v]) => (
+                    <div key={k} style={{display:'flex', justifyContent:'space-between', fontSize:'0.82rem', color:'#0284c7'}}>
+                      <span>{k}:</span><span style={{fontWeight:700}}>{v}</span>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            </div>
+
+            {result && (
+              <div style={{display:'flex', flexDirection:'column', gap:'1rem', justifyContent:'center'}}>
+                <div style={{background:'#f8fafc', border:'1px solid #e2e8f0', borderRadius:'14px', padding:'1.5rem'}}>
+                  <p style={{color:'#64748b', fontSize:'0.82rem', marginBottom:'0.4rem', fontWeight:600}}>פנסיה חובה לעצמאיים</p>
+                  <div style={{display:'flex', alignItems:'baseline', gap:'8px'}}>
+                    <span style={{fontFamily:'Frank Ruhl Libre', fontWeight:700, fontSize:'1.8rem', color:'var(--navy)'}}>{fmt(result.monthly)}</span>
+                    <span style={{color:'#94a3b8', fontSize:'0.85rem'}}>/ חודש</span>
+                  </div>
+                </div>
+
+                <div style={{background:'#f0fdf4', border:'1px solid #86efac', borderRadius:'14px', padding:'1.5rem', position:'relative', overflow:'hidden'}}>
+                  <div style={{position:'absolute', top:0, right:0, width:'4px', height:'100%', background:'linear-gradient(to bottom, #22c55e, #16a34a)'}}></div>
+                  <p style={{color:'#15803d', fontSize:'0.82rem', marginBottom:'0.4rem', fontWeight:600}}>פוטנציאל חיסכון במס השנה</p>
+                  <div style={{fontFamily:'Frank Ruhl Libre', fontWeight:700, fontSize:'1.8rem', color:'#16a34a'}}>
+                    עד {fmt(result.taxSave)}
+                  </div>
+                </div>
+
+                <button className="cta-btn cta-primary"
+                  onClick={()=>openWA(`היי רוני, אני עצמאי. ממחשבון שלך יוצא פוטנציאל חיסכון במס של ${fmt(result.taxSave)}. אשמח לשיחה כדי לנצל את זה.`)}>
+                  {I("Phone","",18)} בוא נמקסם את הכסף שלך
+                </button>
+              </div>
+            )}
+          </div>
+        </div>
+      );
+    }
+
+    // --- Budget Calculator ---
+    function BudgetCalc() {
+      const [inc, setInc] = useState({salary1:12000, salary2:10000, other:0});
+      const [exp, setExp] = useState({housing:6500, food:4000, education:2500, transport:2000, insurance:800, loans:1500, leisure:1500, other:1000});
+
+      const totalInc = Object.values(inc).reduce((a,b)=>a+b,0);
+      const totalExp = Object.values(exp).reduce((a,b)=>a+b,0);
+      const left = totalInc - totalExp;
+      const rate = totalInc > 0 ? ((left/totalInc)*100).toFixed(1) : 0;
+
+      const incLabels = {salary1:'משכורת 1', salary2:'משכורת 2', other:'הכנסות אחרות'};
+      const expLabels = {housing:'דיור', food:'מזון', education:'חינוך', transport:'תחבורה', loans:'הלוואות', insurance:'ביטוח', leisure:'פנאי', other:'שונות'};
+
+      return (
+        <div className="calculator-card">
+          <h3 className="section-title">{I("Calculator","",22)} מחשבון ניהול תקציב ותזרים</h3>
+          <div style={{display:'grid', gridTemplateColumns:'1fr 1fr 1fr', gap:'1.5rem'}}>
+            <div>
+              <p style={{fontWeight:700, color:'#16a34a', fontSize:'0.9rem', borderBottom:'2px solid #dcfce7', paddingBottom:'0.5rem', marginBottom:'1rem'}}>הכנסות נטו (חודשי)</p>
+              <div style={{display:'flex', flexDirection:'column', gap:'0.75rem'}}>
+                {Object.keys(inc).map(f => (
+                  <div key={f}>
+                    <label className="label">{incLabels[f]}</label>
+                    <input type="number" className="input-field" value={inc[f]} onChange={e=>setInc({...inc,[f]:Number(e.target.value)})} />
+                  </div>
+                ))}
+              </div>
+              <div style={{background:'#f0fdf4', border:'1px solid #86efac', borderRadius:'10px', padding:'0.85rem', marginTop:'1rem', display:'flex', justifyContent:'space-between', fontWeight:700, color:'#16a34a'}}>
+                <span>סה"כ:</span><span>{fmt(totalInc)}</span>
+              </div>
+            </div>
+
+            <div>
+              <p style={{fontWeight:700, color:'#dc2626', fontSize:'0.9rem', borderBottom:'2px solid #fee2e2', paddingBottom:'0.5rem', marginBottom:'1rem'}}>הוצאות</p>
+              <div style={{display:'grid', gridTemplateColumns:'1fr 1fr', gap:'0.75rem'}}>
+                {Object.keys(exp).map(f => (
+                  <div key={f}>
+                    <label className="label">{expLabels[f]}</label>
+                    <input type="number" className="input-field" value={exp[f]} onChange={e=>setExp({...exp,[f]:Number(e.target.value)})} />
+                  </div>
+                ))}
+              </div>
+              <div style={{background:'#fef2f2', border:'1px solid #fca5a5', borderRadius:'10px', padding:'0.85rem', marginTop:'1rem', display:'flex', justifyContent:'space-between', fontWeight:700, color:'#dc2626'}}>
+                <span>סה"כ:</span><span>{fmt(totalExp)}</span>
+              </div>
+            </div>
+
+            <div style={{background:'linear-gradient(160deg, var(--navy), var(--navy-light))', borderRadius:'16px', padding:'1.75rem', color:'#fff', display:'flex', flexDirection:'column', justifyContent:'space-between'}}>
+              <div>
+                <div style={{textAlign:'center', marginBottom:'1.5rem'}}>
+                  <p style={{color:'rgba(255,255,255,0.55)', fontSize:'0.8rem', marginBottom:'0.4rem'}}>פנוי להשקעה / חיסכון</p>
+                  <span style={{fontFamily:'Frank Ruhl Libre', fontWeight:700, fontSize:'2.2rem', color: left>=0 ? '#86efac' : '#fca5a5'}}>{fmt(left)}</span>
+                </div>
+                <div style={{background:'rgba(255,255,255,0.08)', borderRadius:'12px', padding:'1rem', textAlign:'center', marginBottom:'1rem'}}>
+                  <p style={{color:'rgba(255,255,255,0.55)', fontSize:'0.8rem', marginBottom:'0.25rem'}}>שיעור חיסכון</p>
+                  <span className="gold-value" style={{fontSize:'2rem'}}>{rate}%</span>
+                </div>
+              </div>
+              <button className="cta-btn cta-gold"
+                onClick={()=>openWA(`היי רוני, בדקתי תזרים. נשאר לי ${fmt(left)} (שיעור חיסכון ${rate}%). אשמח לליווי כלכלי.`)}>
+                {I("Target","",18)} בנה תוכנית צמיחה!
+              </button>
+            </div>
+          </div>
+        </div>
+      );
+    }
+
+    // --- Trading Promo ---
+    function TradingPromo() {
+      return (
+        <div style={{
+          background:'linear-gradient(160deg, var(--navy) 0%, #0d1f45 100%)',
+          borderRadius:'24px',
+          padding:'4rem 3rem',
+          textAlign:'center',
+          color:'#fff',
+          position:'relative',
+          overflow:'hidden',
+          border:'1px solid rgba(201,168,76,0.2)'
+        }}>
+          <div style={{position:'absolute', inset:0, background:'linear-gradient(rgba(201,168,76,0.04) 1px, transparent 1px), linear-gradient(90deg, rgba(201,168,76,0.04) 1px, transparent 1px)', backgroundSize:'60px 60px'}}></div>
+          <div style={{position:'absolute', width:'500px', height:'500px', background:'radial-gradient(circle, rgba(201,168,76,0.1) 0%, transparent 60%)', top:'-200px', left:'50%', transform:'translateX(-50%)'}}></div>
+          <div style={{position:'relative', zIndex:1}}>
+            <div style={{width:'90px', height:'90px', background:'rgba(201,168,76,0.1)', borderRadius:'50%', display:'flex', alignItems:'center', justifyContent:'center', margin:'0 auto 2rem', border:'2px solid rgba(201,168,76,0.3)', animation:'float 3s ease-in-out infinite'}}>
+              {I("LineChart", "", 40)}
+            </div>
+            <h3 style={{fontFamily:'Frank Ruhl Libre', fontWeight:900, fontSize:'2.5rem', marginBottom:'1rem'}} className="gold-shimmer">מסחר עצמאי בשוק ההון</h3>
+            <p style={{color:'rgba(255,255,255,0.7)', fontSize:'1.1rem', maxWidth:'600px', margin:'0 auto 2.5rem', lineHeight:1.7}}>
+              מעוניין לקחת את השליטה לידיים שלך? פתח עכשיו חשבון מסחר עצמאי דרך הפלטפורמה המתקדמת של Colmex Pro והתחל להשקיע במניות, מדדים ועוד – בתנאים מעולים.
+            </p>
+            <div style={{display:'flex', gap:'1rem', justifyContent:'center', flexWrap:'wrap'}}>
+              <button className="cta-btn cta-gold" style={{width:'auto', padding:'1rem 2rem'}}
+                onClick={()=>window.open('https://partners-il.colmexpro.com/ronnievilner/', '_blank')}>
+                {I("ExternalLink","",18)} פתיחת חשבון מסחר (Colmex)
+              </button>
+              <button className="cta-btn" style={{width:'auto', padding:'1rem 2rem', background:'rgba(255,255,255,0.1)', color:'#fff', border:'1px solid rgba(255,255,255,0.2)'}}
+                onClick={()=>openWA('היי רוני, אני מתעניין בפתיחת חשבון מסחר עצמאי דרך קולמקס ואשמח להתייעץ.')}>
+                {I("MessageCircle","",18)} התייעץ איתי קודם
+              </button>
+            </div>
+          </div>
+        </div>
+      );
+    }
+
+    // --- AI Chat ---
+    function ChatWidget() {
+      const [open, setOpen] = useState(false);
+      const [msgs, setMsgs] = useState([{sender:'bot', text:'שלום! אני הסוכן החכם של רוני ניר וילנר. במה אוכל לעזור לך היום?'}]);
+      const [input, setInput] = useState('');
+      const endRef = useRef(null);
+
+      useEffect(()=>{
+        if(open) endRef.current?.scrollIntoView({behavior:'smooth'});
+      }, [msgs, open]);
+
+      const send = () => {
+        if (!input.trim()) return;
+        const q = input;
+        setMsgs(m=>[...m, {sender:'user', text:q}]);
+        setInput('');
+        setTimeout(()=>{
+          setMsgs(m=>[...m, {
+            sender:'bot',
+            text:'תודה על פנייתך! לניתוח מעמיק ומלא, בחר באחת מהאפשרויות:',
+            options:true, userQuery:q
+          }]);
+        }, 1200);
+      };
+
+      return (
+        <div className="chat-widget">
+          <div className={`chat-panel ${open?'open':'closed'}`} style={{height:'480px', display:'flex', flexDirection:'column'}}>
+            <div style={{background:'linear-gradient(135deg, var(--navy), var(--navy-light))', color:'#fff', padding:'1rem 1.25rem', display:'flex', justifyContent:'space-between', alignItems:'center'}}>
+              <div style={{display:'flex', alignItems:'center', gap:'10px'}}>
+                <div style={{background:'rgba(59,130,246,0.2)', borderRadius:'50%', padding:'6px'}}>{I("Bot","",22)}</div>
+                <div>
+                  <p style={{fontWeight:700, fontSize:'0.85rem', margin:0}}>הסוכן החכם של רוני</p>
+                  <p style={{color:'rgba(255,255,255,0.5)', fontSize:'0.72rem', margin:0}}>🟢 מחובר ומוכן</p>
+                </div>
+              </div>
+              <button style={{background:'none', border:'none', color:'rgba(255,255,255,0.6)', cursor:'pointer'}} onClick={()=>setOpen(false)}>
+                {I("X","",18)}
+              </button>
+            </div>
+
+            <div style={{flex:1, overflowY:'auto', padding:'1rem', background:'#f8fafc', display:'flex', flexDirection:'column', gap:'0.75rem'}}>
+              {msgs.map((m,i)=>(
+                <div key={i} style={{display:'flex', justifyContent: m.sender==='user' ? 'flex-start' : 'flex-end'}}>
+                  <div style={{
+                    maxWidth:'85%', padding:'0.75rem 1rem', borderRadius: m.sender==='user' ? '16px 16px 16px 4px' : '16px 16px 4px 16px',
+                    background: m.sender==='user' ? 'var(--navy)' : '#fff',
+                    color: m.sender==='user' ? '#fff' : '#374151',
+                    fontSize:'0.84rem', border: m.sender==='bot' ? '1px solid #e5e7eb' : 'none',
+                    boxShadow:'0 2px 8px rgba(0,0,0,0.06)'
+                  }}>
+                    {m.text}
+                    {m.options && (
+                      <div style={{marginTop:'0.75rem', display:'flex', flexDirection:'column', gap:'6px'}}>
+                        <button style={{background:'#eff6ff', color:'#1d4ed8', border:'1px solid #bfdbfe', borderRadius:'8px', padding:'6px 10px', fontSize:'0.78rem', cursor:'pointer', display:'flex', alignItems:'center', gap:'6px', justifyContent:'center'}}
+                          onClick={()=>window.open('https://gemini.google.com/gem/5ec757f9f974','_blank')}>
+                          {I("ExternalLink","",13)} פתח סוכן AI מלא
+                        </button>
+                        <button style={{background:'#f0fdf4', color:'#166534', border:'1px solid #86efac', borderRadius:'8px', padding:'6px 10px', fontSize:'0.78rem', cursor:'pointer', display:'flex', alignItems:'center', gap:'6px', justifyContent:'center'}}
+                          onClick={()=>openWA(`היי רוני, שאלה מהסוכן החכם:\n"${m.userQuery}"`)}>
+                          {I("MessageCircle","",13)} שלח לרוני בוואטסאפ
+                        </button>
+                      </div>
+                    )}
+                  </div>
+                </div>
+              ))}
+              <div ref={endRef}></div>
+            </div>
+
+            <div style={{padding:'0.75rem', background:'#fff', borderTop:'1px solid #f1f5f9'}}>
+              <div style={{display:'flex', alignItems:'center', gap:'8px', background:'#f8fafc', border:'1.5px solid #e2e8f0', borderRadius:'100px', padding:'8px 14px', transition:'border 0.2s'}}>
+                <input type="text" value={input} onChange={e=>setInput(e.target.value)} onKeyDown={e=>e.key==='Enter'&&send()}
+                  placeholder="הקלד שאלה..."
+                  style={{flex:1, background:'none', border:'none', outline:'none', fontSize:'0.84rem', color:'#374151', fontFamily:'Assistant'}} />
+                <button onClick={send} disabled={!input.trim()} style={{background:'none', border:'none', cursor:'pointer', color: input.trim() ? '#1d4ed8' : '#cbd5e1', transition:'color 0.2s'}}>
+                  {I("Send","",18)}
+                </button>
+              </div>
+            </div>
+          </div>
+
+          {!open && (
+            <button className="chat-toggle-btn" onClick={()=>setOpen(true)}>
+              {I("Bot","",28)}
+              <span style={{position:'absolute', top:0, right:0, width:'14px', height:'14px', background:'#ef4444', borderRadius:'50%', border:'2px solid #fff'}}></span>
+            </button>
+          )}
+        </div>
+      );
+    }
+
+    // --- TABS ---
+    const TABS = [
+      {id:'growth', icon:'TrendingUp', label:'צמיחה'},
+      {id:'employee', icon:'Building2', label:'שכירים'},
+      {id:'child', icon:'Baby', label:'חיסכון ילדים'},
+      {id:'self', icon:'Briefcase', label:'עצמאיים 2026'},
+      {id:'budget', icon:'Calculator', label:'תקציב'},
+      {id:'trading', icon:'LineChart', label:'מסחר עצמאי'},
+    ];
+
+    // --- MAIN APP ---
+    function App() {
+      const [tab, setTab] = useState('growth');
+
+      return (
+        <div dir="rtl" style={{minHeight:'100vh', display:'flex', flexDirection:'column'}}>
+
+          {/* HEADER */}
+          <header className="header">
+            <div style={{maxWidth:'1200px', margin:'0 auto', padding:'0.9rem 1.5rem', display:'flex', justifyContent:'space-between', alignItems:'center'}}>
+              <div>
+                <div style={{fontFamily:'Frank Ruhl Libre', fontWeight:900, fontSize:'1.55rem', color:'var(--navy)', letterSpacing:'-0.5px'}}>
+                  רוני ניר וילנר
+                </div>
+                <div style={{fontSize:'0.78rem', color:'#64748b', fontWeight:500}}>מלווה פיננסי פנסיוני ושוק ההון</div>
+              </div>
+
+              <div style={{display:'flex', gap:'6px'}}>
+                <button style={{display:'flex', alignItems:'center', gap:'6px', padding:'0.5rem 1rem', background:'#f8fafc', border:'1px solid #e2e8f0', borderRadius:'100px', cursor:'pointer', fontSize:'0.82rem', fontFamily:'Assistant', color:'#475569', fontWeight:600, transition:'all 0.2s'}}
+                  onClick={()=>openEmail('פנייה מהאתר','היי רוני, אשמח לפרטים...')}
+                  onMouseEnter={e=>e.currentTarget.style.background='#f1f5f9'}
+                  onMouseLeave={e=>e.currentTarget.style.background='#f8fafc'}>
+                  {I("Mail","",16)} מייל
+                </button>
+                <button style={{display:'flex', alignItems:'center', gap:'6px', padding:'0.5rem 1.2rem', background:'linear-gradient(135deg, var(--navy), var(--navy-light))', border:'none', borderRadius:'100px', cursor:'pointer', fontSize:'0.82rem', fontFamily:'Assistant', color:'#fff', fontWeight:700, transition:'all 0.2s', boxShadow:'0 2px 12px rgba(12,22,40,0.2)'}}
+                  onClick={()=>openWA('היי רוני, הגעתי לאתר שלך ואשמח לקבוע פגישת היכרות.')}>
+                  {I("MessageCircle","",16)} <span style={{color:'#4ade80', marginLeft:'2px'}}>●</span> וואטסאפ
+                </button>
+              </div>
+            </div>
+          </header>
+
+          {/* HERO */}
+          <section className="hero" style={{padding:'5rem 1.5rem 3.5rem'}}>
+            <div className="hero-grid"></div>
+            <div className="hero-glow"></div>
+            <div style={{maxWidth:'700px', margin:'0 auto', textAlign:'center', position:'relative', zIndex:1}}>
+              <span className="info-pill" style={{marginBottom:'1.5rem', display:'inline-flex'}}>
+                {I("ShieldCheck","",13)} ליווי פיננסי אישי ומקצועי
+              </span>
+              <h1 style={{fontFamily:'Frank Ruhl Libre', fontWeight:900, fontSize:'clamp(2.2rem, 5vw, 3.5rem)', color:'#fff', lineHeight:1.2, marginBottom:'1.25rem', letterSpacing:'-1px'}}>
+                תכנון נכון היום,<br />
+                <span className="gold-shimmer">שקט כלכלי מחר.</span>
+              </h1>
+              <p style={{color:'rgba(255,255,255,0.65)', fontSize:'1.1rem', lineHeight:1.7, maxWidth:'520px', margin:'0 auto'}}>
+                בונים יחד את הדרך שלך לחופש כלכלי ושקט נפשי. בדוק עכשיו את הפוטנציאל שלך.
+              </p>
+            </div>
+          </section>
+
+          {/* MAIN */}
+          <main style={{flex:1, maxWidth:'1100px', width:'100%', margin:'0 auto', padding:'2.5rem 1.5rem', marginTop:'-2rem'}}>
+
+            {/* TABS */}
+            <div style={{background:'#fff', borderRadius:'16px', padding:'6px', boxShadow:'0 4px 24px rgba(12,22,40,0.08)', border:'1px solid rgba(201,168,76,0.1)', display:'flex', flexWrap:'wrap', gap:'4px', marginBottom:'2rem'}}>
+              {TABS.map(t => (
+                <button key={t.id} className={`tab-btn ${tab===t.id?'active':'inactive'}`} onClick={()=>setTab(t.id)}>
+                  {I(t.icon, "", 15)} {t.label}
+                </button>
+              ))}
+            </div>
+
+            {/* CONTENT */}
+            <div>
+              {tab==='growth' && <GrowthCalc />}
+              {tab==='employee' && <EmployeeCalc />}
+              {tab==='child' && <ChildCalc />}
+              {tab==='self' && <SelfEmployedCalc />}
+              {tab==='budget' && <BudgetCalc />}
+              {tab==='trading' && <TradingPromo />}
+            </div>
+          </main>
+
+          {/* FOOTER */}
+          <footer className="footer" style={{padding:'2rem 1.5rem', textAlign:'center', marginTop:'3rem'}}>
+            <div style={{maxWidth:'900px', margin:'0 auto', display:'flex', flexDirection:'column', gap:'1rem', alignItems:'center'}}>
+              <div style={{fontFamily:'Frank Ruhl Libre', fontWeight:700, color:'rgba(255,255,255,0.8)', fontSize:'1.1rem'}}>רוני ניר וילנר</div>
+              <div style={{display:'flex', gap:'1.5rem', flexWrap:'wrap', justifyContent:'center', fontSize:'0.84rem'}}>
+                <button style={{background:'none', border:'none', cursor:'pointer', color:'var(--gold)', fontFamily:'Assistant', fontWeight:600, transition:'color 0.2s'}}
+                  onClick={()=>window.open('https://partners-il.colmexpro.com/ronnievilner/','_blank')}>
+                  פתיחת חשבון מסחר
+                </button>
+                <span style={{color:'rgba(255,255,255,0.2)'}}>|</span>
+                <button style={{background:'none', border:'none', cursor:'pointer', color:'rgba(255,255,255,0.5)', fontFamily:'Assistant', transition:'color 0.2s'}}
+                  onClick={()=>openEmail('יצירת קשר','')}>
+                  צור קשר במייל
+                </button>
+                <span style={{color:'rgba(255,255,255,0.2)'}}>|</span>
+                <button style={{background:'none', border:'none', cursor:'pointer', color:'rgba(255,255,255,0.5)', fontFamily:'Assistant', transition:'color 0.2s'}}
+                  onClick={()=>openWA('היי, אשמח לפרטים')}>
+                  שלח וואטסאפ
+                </button>
+              </div>
+              <div style={{color:'rgba(255,255,255,0.25)', fontSize:'0.75rem'}}>© {new Date().getFullYear()} רוני ניר וילנר. כל הזכויות שמורות. המידע אינו מהווה ייעוץ פיננסי אישי.</div>
+            </div>
+          </footer>
+
+          <ChatWidget />
+        </div>
+      );
+    }
+
+    const root = ReactDOM.createRoot(document.getElementById('root'));
+    root.render(React.createElement(App));
+  </script>
+</body>
+</html>
